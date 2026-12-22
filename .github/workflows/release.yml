@@ -20,7 +20,7 @@ jobs:
           scope: TheMallards/hello-world-platform-manifests # repo that holds the trust policy
           identity: release-please                          # matches release-please.sts.yaml
 
-      - uses: googleapis/release-please-action@v5.0.3
+      - uses: googleapis/release-please-action@v5.0.4
         with:
           token: ${{ steps.octo-sts.outputs.token }} # use the App token, not GITHUB_TOKEN
           config-file: release-please-config.json
