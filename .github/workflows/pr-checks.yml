@@ -1,0 +1,26 @@
+name: PR Checks
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited] # edited = title changes re-run the title check
+
+permissions:
+  contents: read      # least privilege default for all jobs below
+  pull-requests: read # lets the title check read the PR title
+
+jobs:
+  pr_title_check:
+    name: Conventional PR Title Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Render the kustomization, so a broken manifest fails before a tag is cut
+  kustomize_render:
+    name: Kustomize Render
+    if: github.event.action != 'edited' # a title edit doesn't change the code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: kubectl kustomize . # kubectl ships on the ubuntu-latest runner image

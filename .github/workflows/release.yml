@@ -1,0 +1,27 @@
+name: Release
+on:
+  push:
+    branches: [main]
+
+permissions: {} # nothing by default; each job asks for what it needs
+
+jobs:
+  release_please:
+    name: Release Please
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # needed to get the OIDC token octo-sts checks
+    steps:
+      # Swap the OIDC token for a short-lived App token. Release PRs made with
+      # GITHUB_TOKEN would not trigger other workflows (PR checks).
+      - uses: octo-sts/action@v1.1.1
+        id: octo-sts
+        with:
+          scope: TheMallards/hello-world-platform-manifests # repo that holds the trust policy
+          identity: release-please                          # matches release-please.sts.yaml
+
+      - uses: googleapis/release-please-action@v5.0.3
+        with:
+          token: ${{ steps.octo-sts.outputs.token }} # use the App token, not GITHUB_TOKEN
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
